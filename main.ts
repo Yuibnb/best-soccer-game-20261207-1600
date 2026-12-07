@@ -89,8 +89,15 @@ function findRefusals(dir: string, caps: DossierCaps): string[] {
     if (shots.length === 0) problems.push('dossier: screenshots/ holds no image (the first by name is the cover)');
     if (shots.length > maxShots) problems.push(`dossier cap: screenshots/ has ${count(shots.length)} files (max ${count(maxShots)}): ${shots.join(', ')}`);
     const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const seenShots = new Set<string>();
     for (const name of shots) {
       const path = join(shotsDir, name);
+      const lower = name.toLowerCase();
+      if (seenShots.has(lower)) {
+        problems.push(`dossier: screenshots/${name} duplicates another screenshot name ignoring case (names must differ even on case-insensitive filesystems)`);
+      } else {
+        seenShots.add(lower);
+      }
       if (!/^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/.test(name)) {
         problems.push(`dossier: screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters, not starting with . or -`);
       }
